@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import StudyCard from "../components/StudyCard";
-import { CONDITIONS, REGIONS, distanceKm } from "../lib/data";
+import { CONDITIONS, REGIONS, distanceKm, relevance, STATUS_RANK } from "../lib/data";
 
 const SitesMap = dynamic(() => import("../components/SitesMap"), {
   ssr: false,
@@ -41,10 +41,25 @@ export default function Home() {
           .filter((x) => x.lat != null && x.lon != null)
           .map((x) => ({ ...x, km: distanceKm(region, { lat: x.lat, lon: x.lon }) }))
           .sort((a, b) => a.km - b.km);
-        return { ...s, nearest: sites[0] || null, sitesWithKm: sites };
+        return {
+          ...s,
+          nearest: sites[0] || null,
+          sitesWithKm: sites,
+          rel: relevance(s, condition),
+          statusRank: STATUS_RANK[s.status] ?? 3,
+          // gli studi che provano una nuova terapia prima di quelli osservazionali
+          typeRank: s.studyType === "INTERVENTIONAL" ? 0 : 1,
+        };
       })
-      .sort((a, b) => (a.nearest?.km ?? 99999) - (b.nearest?.km ?? 99999));
-  }, [state.studies, region]);
+      .filter((s) => s.rel < 2)
+      .sort(
+        (a, b) =>
+          a.rel - b.rel ||
+          a.statusRank - b.statusRank ||
+          a.typeRank - b.typeRank ||
+          (a.nearest?.km ?? 99999) - (b.nearest?.km ?? 99999)
+      );
+  }, [state.studies, region, condition]);
 
   const mapPoints = useMemo(
     () =>
@@ -112,7 +127,7 @@ export default function Home() {
           </h2>
           <p className="muted small">
             Fonte: ClinicalTrials.gov{state.source === "snapshot" ? ` (copia salvata il ${new Date(state.savedAt).toLocaleDateString("it-IT")})` : " (dati aggiornati)"}.
-            Ordinati dal centro più vicino a {region.city}.
+            Prima gli studi dedicati a questa condizione e che cercano partecipanti, poi i più vicini a {region.city}.
           </p>
 
           <div className="notice">
