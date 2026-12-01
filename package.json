@@ -1,0 +1,19 @@
+{
+  "name": "percorso-chiaro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Percorso Chiaro - studi clinici e percorso di cura spiegati in parole semplici (Beautiful Hack 2026, Challenge Ultimo Miglio)",
+  "license": "CC-BY-NC-4.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "snapshot": "node scripts/snapshot.mjs"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4",
+    "next": "15.5.29",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  }
+}
